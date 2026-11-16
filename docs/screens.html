@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Rancangan Layar - Hand Gesture Controller</title>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async id="figmacapture"></script>
+<style>
+  html.bare, html.bare body { margin: 0; padding: 0; }
+  html.bare .caption { display: none; }
+  html.bare .sheet { margin: 0; }
+  html.bare .app { border: none; }
+  :root{
+    --bg-app:#f4f6f9; --bg-sidebar:#e9edf2; --bg-panel:#ffffff; --bg-elevated:#f0f3f7;
+    --bg-button:#e3e8ef; --bg-nav-active:#c9e6df; --bg-badge:#d3eee7;
+    --border-subtle:#d7dee7; --border-panel:#e3e9f0; --border-strong:#bfc9d6;
+    --text-primary:#16202e; --text-default:#2b3847; --text-muted:#69788c; --text-subtle:#8a97a8;
+    --text-inverse:#08302b; --text-report:#3b4858; --text-nav:#59697d;
+    --accent:#1f9e8c; --accent-nav:#0f6f60; --accent-soft:#1f9e8c;
+    --danger-bg:#fdecef; --danger-border:#f0b4c0; --danger-text:#b0304a;
+    --track:#dde3ea; --slider:#cbd3dd;
+  }
+  @page { size: A4 landscape; margin: 8mm; }
+  @media print {
+    body { padding: 0; zoom: 0.8; }
+    .sheet { margin-bottom: 0; }
+    .app { border-width: 1px; }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#fff;font-family:"Segoe UI",Arial,sans-serif;color:var(--text-default);}
+  .sheet{page-break-after:always;margin-bottom:22px;}
+  .sheet:last-child{page-break-after:auto;}
+  .caption{display:flex;align-items:baseline;gap:12px;margin:0 0 8px;padding-bottom:5px;border-bottom:2px solid var(--text-primary);}
+  .caption .no{font-size:12px;font-weight:700;letter-spacing:1px;background:var(--text-primary);color:#fff;padding:3px 9px;border-radius:3px;}
+  .caption h2{font-size:15px;margin:0;font-weight:700;}
+  .caption .desc{font-size:11px;color:var(--text-muted);}
+
+  .app{width:1280px;height:820px;display:flex;background:var(--bg-app);overflow:hidden;border:1px solid var(--border-strong);}
+  .sidebar{width:210px;flex:0 0 210px;background:var(--bg-sidebar);border-right:1px solid var(--border-subtle);padding:28px 16px 24px;display:flex;flex-direction:column;}
+  .mark{font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--accent-nav);}
+  .brand{font-size:21px;font-weight:700;line-height:1.25;color:var(--text-primary);margin-top:4px;white-space:pre-line;}
+  .ws{font-size:13px;color:var(--text-muted);margin:32px 0 8px;}
+  .nav{padding:13px 14px;border-radius:8px;font-size:13px;color:var(--text-nav);margin-bottom:5px;font-weight:500;}
+  .nav.on{background:var(--bg-nav-active);color:var(--accent-nav);font-weight:700;}
+  .foot{margin-top:auto;font-size:10px;line-height:1.4;color:var(--text-subtle);white-space:pre-line;}
+  .content{flex:1;padding:24px 26px;display:flex;flex-direction:column;gap:14px;overflow:hidden;}
+  h1{font-size:28px;font-weight:700;color:var(--text-primary);margin:0;line-height:34px;}
+  .sub{font-size:13px;color:var(--text-muted);margin:-6px 0 0;}
+  .row{display:flex;gap:16px;}
+  .panel{background:var(--bg-panel);border:1px solid var(--border-panel);border-radius:14px;padding:16px;}
+  .panel h3{font-size:16px;font-weight:600;color:var(--text-primary);margin:0;}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--accent-nav);}
+  .badge{font-size:11px;font-weight:600;color:var(--accent-nav);background:var(--bg-badge);border-radius:6px;padding:6px 10px;display:inline-block;}
+  .btn{border:1px solid var(--border-strong);background:var(--bg-button);color:var(--text-default);font-size:13px;font-weight:600;padding:8px 14px;border-radius:8px;display:inline-block;}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--text-inverse);}
+  .btn.danger{background:var(--danger-bg);border-color:var(--danger-border);color:var(--danger-text);}
+  .viewport{background:var(--bg-elevated);border:1px dashed var(--border-strong);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text-muted);}
+  .viewport .t{font-size:11px;font-weight:700;letter-spacing:.8px;}
+  .viewport .d{font-size:11px;color:var(--text-subtle);}
+  .muted{font-size:13px;color:var(--text-muted);}
+  .small{font-size:11px;color:var(--text-muted);}
+  .track{height:8px;background:var(--track);border-radius:4px;overflow:hidden;}
+  .sep{height:1px;background:var(--border-strong);margin:14px 0;}
+  .dash{border:1px dashed var(--border-strong);border-radius:8px;padding:12px;font-size:11px;color:var(--text-muted);white-space:pre-line;text-align:center;}
+  .metric{flex:1;background:var(--bg-panel);border:1px solid var(--border-panel);border-radius:14px;padding:14px 16px;}
+  .metric .lbl{font-size:13px;color:var(--text-muted);}
+  .metric .val{font-size:26px;font-weight:700;color:var(--text-primary);margin-top:6px;}
+  .select{display:inline-flex;background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:8px;padding:7px 12px;font-size:13px;color:var(--text-default);gap:16px;}
+  .select::after{content:"▾";color:var(--text-muted);}
+  .field{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;}
+  .field .fl{width:88px;color:var(--text-default);}
+  .step{flex:1;background:var(--bg-panel);border:1px solid var(--border-panel);border-radius:14px;padding:12px 14px;}
+  .step .no{font-size:11px;font-weight:700;color:var(--accent-nav);}
+  .step .t{font-size:13px;font-weight:600;color:var(--text-primary);margin:3px 0;}
+  .step .d{font-size:11px;color:var(--text-muted);}
+  .statrow{display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:9px;}
+  .statrow .n{width:96px;color:var(--text-default);}
+  .statrow .track{flex:1;}
+  .matrix{display:grid;grid-template-columns:92px repeat(6,1fr);gap:3px;font-size:10px;margin-top:10px;}
+  .matrix .hd{color:var(--text-muted);text-align:center;padding:2px;}
+  .matrix .rl{color:var(--text-muted);padding:4px 6px;}
+  .matrix .cell{height:34px;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);}
+  .matrix .cell.hot{background:var(--accent);border-color:var(--accent);color:var(--text-inverse);font-weight:700;}
+  .mono{font-family:Consolas,"Courier New",monospace;font-size:11px;line-height:1.6;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:8px;padding:14px;white-space:pre;overflow:hidden;}
+  .mapping{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 24px;font-size:13px;}
+  .mapping .g{color:var(--text-muted);}
+  .mapping .c{color:var(--text-primary);font-weight:600;}
+  .slider{width:160px;height:6px;background:var(--slider);border-radius:3px;position:relative;}
+  .slider::after{content:"";position:absolute;left:0;top:0;width:80px;height:100%;background:var(--accent);border-radius:3px;}
+  .slider::before{content:"";position:absolute;left:74px;top:-4px;width:14px;height:14px;border-radius:7px;background:#74e2cc;}
+  .kv{display:flex;gap:12px;font-size:13px;padding:5px 0;}
+  .kv .k{width:170px;color:var(--text-muted);}
+  .kv .v{font-weight:700;color:var(--text-primary);}
+  .sample{width:76px;height:76px;background:var(--bg-elevated);border:1px dashed var(--border-strong);border-radius:10px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+const NAVS=["Beranda","Dataset","Preprocessing","Evaluasi","Sistem Kendali","Tentang"];
+const num=i=>String(i+1).padStart(2,"0");
+
+function sidebar(active){
+  return `<div class="sidebar">
+    <div class="mark">HG&nbsp;&nbsp;/&nbsp;&nbsp;VISION LAB</div>
+    <div class="brand">Hand Gesture
+Controller</div>
+    <div class="ws">WORKSPACE</div>
+    ${NAVS.map((n,i)=>`<div class="nav ${i===active?"on":""}">${num(i)}&nbsp;&nbsp;&nbsp;&nbsp;${n}</div>`).join("")}
+    <div class="foot">STATIC GESTURE RECOGNITION
+MobileNetV3Small + MediaPipe</div>
+  </div>`;
+}
+const app=(active,content,style)=>`<div class="app">${sidebar(active)}<div class="content"${style?` style="${style}"`:""}>${content}</div></div>`;
+const sheet=(no,title,desc,content)=>`<div class="sheet">
+  <div class="caption"><span class="no">${no}</span><h2>${title}</h2><span class="desc">${desc}</span></div>
+  ${content}
+</div>`;
+
+const SCREENS=[];
+
+/* 01 Beranda */
+SCREENS.push({
+  no:"RL-01", title:"Beranda / Overview",
+  desc:"Ringkasan dataset, status model, dan alur pengenalan. Titik masuk ke seluruh modul aplikasi.",
+  html: app(0,`
+    <div class="eyebrow">OVERVIEW&nbsp;&nbsp;/&nbsp;&nbsp;HAND GESTURE CONTROLLER</div>
+    <h1>Kendali dimulai dari gerakan.</h1>
+    <p class="sub">Kumpulkan citra, tinjau model, dan kendalikan media dengan enam gesture statis.</p>
+    <div class="row">
+      <div class="metric"><div class="lbl">Citra dataset</div><div class="val">0</div></div>
+      <div class="metric"><div class="lbl">Kelas gesture</div><div class="val">6</div></div>
+      <div class="metric"><div class="lbl">File model</div><div class="val" style="font-size:15px;padding-top:8px">Belum tersedia</div></div>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">LIVE CONTROLLER</div>
+      <h3 style="margin-top:6px">Enam gesture. Kontrol tanpa sentuhan.</h3>
+      <p class="muted" style="margin:6px 0 0">Preview kamera, confidence prediksi, dan status validasi dalam satu layar.<br>Kendali dapat diaktifkan setelah kamera dan model siap.</p>
+      <div style="margin-top:14px;display:flex;gap:10px">
+        <span class="btn primary">Buka sistem kendali &nbsp;&gt;</span>
+        <span class="btn">Kumpulkan dataset</span>
+      </div>
+    </div>
+    <div style="font-size:16px;font-weight:600;color:var(--text-primary)">Alur pengenalan</div>
+    <div class="row">
+      <div class="step"><div class="no">01</div><div class="t">Kamera</div><div class="d">Ambil frame tangan</div></div>
+      <div class="step"><div class="no">02</div><div class="t">Deteksi &amp; ROI</div><div class="d">Temukan area tangan</div></div>
+      <div class="step"><div class="no">03</div><div class="t">CNN</div><div class="d">Klasifikasi gesture</div></div>
+      <div class="step"><div class="no">04</div><div class="t">Validasi</div><div class="d">Confidence &amp; stabilitas</div></div>
+      <div class="step"><div class="no">05</div><div class="t">Perintah</div><div class="d">Kontrol aplikasi media</div></div>
+    </div>
+    <p class="muted" style="margin:0">Mulai dari dataset: kumpulkan citra setiap gesture, lalu latih dan evaluasi model untuk mengaktifkan kendali.</p>
+  `)
+});
+
+/* 02 Dataset */
+SCREENS.push({
+  no:"RL-02", title:"Dataset / Pengambilan Citra",
+  desc:"Panel kiri: kamera dan kontrol pengambilan. Panel kanan: statistik dan progres per gesture.",
+  html: app(1,`
+    <h1>Pengambilan Dataset</h1>
+    <p class="sub">Kumpulkan citra tiap gesture untuk setiap partisipan, pantau progres, dan simpan dataset mentah.</p>
+    <div class="row" style="flex:1">
+      <div class="panel" style="flex:3">
+        <h3>Kamera Pengambilan</h3>
+        <div class="viewport" style="height:320px;margin-top:12px">
+          <div class="t">KAMERA BELUM AKTIF</div>
+          <div class="d">Buka kamera untuk melihat preview tangan</div>
+        </div>
+        <div style="margin-top:14px">
+          <div class="field"><span class="fl">Partisipan:</span><span class="select">P01</span>
+            <span class="small">Target 100 citra / kelas</span></div>
+          <div class="field"><span class="fl">Kamera:</span><span class="select">HD Webcam</span><span class="btn">Refresh</span></div>
+          <div class="field"><span class="fl">Gesture:</span><span class="select">Open Palm</span></div>
+          <div style="display:flex;gap:10px;margin-top:12px">
+            <span class="btn primary">Buka Kamera</span>
+            <span class="btn">Ambil Citra</span>
+            <span class="btn">Auto Capture</span>
+          </div>
+        </div>
+        <div style="margin-top:14px;background:var(--bg-elevated);border-radius:8px;padding:10px 12px">
+          <span class="small">Kamera belum aktif. Tekan "Buka Kamera" untuk memulai.</span>
+        </div>
+        <div class="muted" style="margin-top:12px;line-height:1.6">P01 / Open Palm: 0 / 100<br>Lokasi: dataset/P01/open_palm</div>
+      </div>
+      <div class="panel" style="flex:2">
+        <h3>Statistik Dataset</h3>
+        <div style="font-size:13px;font-weight:700;color:var(--accent-soft);margin:8px 0 16px">Total Citra: 0 / 6000</div>
+        ${["Open Palm","Fist","Thumb Up","Thumb Down","Two Fingers","One Finger"].map(g=>
+          `<div class="statrow"><span class="n">${g}</span><span class="track"></span><span class="small">0</span></div>`).join("")}
+        <div class="sep"></div>
+        <p class="muted" style="margin:0 0 10px">Partisipan P01: 0 / 600 citra</p>
+        <p class="muted" style="margin:0 0 10px">Contoh P01: Open Palm</p>
+        <div style="display:flex;gap:10px">
+          <div class="sample"></div><div class="sample"></div><div class="sample"></div>
+        </div>
+        <p class="small" style="margin:12px 0 14px">Belum ada citra untuk gesture ini.</p>
+        <span class="btn">Refresh Statistik</span>
+      </div>
+    </div>
+  `)
+});
+
+/* 03 Preprocessing */
+SCREENS.push({
+  no:"RL-03", title:"Preprocessing / Visualisasi Pipeline",
+  desc:"Empat panel berurutan: frame asli, deteksi tangan, ROI, dan input CNN 224x224.",
+  html: app(2,`
+    <h1>Preprocessing</h1>
+    <p class="sub">Tampilkan proses preprocessing secara visual: dari frame asli hingga input CNN 224x224.</p>
+    <div class="row">
+      <div class="panel" style="flex:1">
+        <h3>Original Frame</h3>
+        <div class="viewport" style="height:190px;margin-top:10px">
+          <div class="t">BELUM ADA CITRA</div><div class="d">Frame kamera sebelum deteksi</div>
+        </div>
+      </div>
+      <div class="panel" style="flex:1">
+        <h3>Hand Detection</h3>
+        <div class="viewport" style="height:190px;margin-top:10px">
+          <div class="t">BELUM ADA CITRA</div><div class="d">Bounding box &amp; landmark tangan</div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="panel" style="flex:1">
+        <h3>ROI / Crop</h3>
+        <div class="viewport" style="height:190px;margin-top:10px">
+          <div class="t">BELUM ADA CITRA</div><div class="d">Area tangan yang di-crop</div>
+        </div>
+      </div>
+      <div class="panel" style="flex:1">
+        <h3>Final Input (224x224)</h3>
+        <div class="viewport" style="height:190px;margin-top:10px">
+          <div class="t">BELUM ADA CITRA</div><div class="d">Tensor RGB siap klasifikasi</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="btn primary">Mulai Preview</span>
+      <span class="small">Tekan "Mulai Preview" untuk melihat alur preprocessing</span>
+      <span style="flex:1"></span>
+      <span class="small">Kamera:</span><span class="select">HD Webcam</span><span class="btn">Refresh</span>
+    </div>
+  `)
+});
+
+/* 04 Evaluasi */
+SCREENS.push({
+  no:"RL-04", title:"Evaluasi / Metrik Model",
+  desc:"Empat metrik utama, confusion matrix, dan classification report dari evaluasi model.",
+  html: app(3,`
+    <h1>Evaluasi Model</h1>
+    <p class="sub">Evaluasi performa model klasifikasi hand gesture.</p>
+    <div class="row">
+      <div class="metric"><div class="lbl">Accuracy</div><div class="val">96.40%</div></div>
+      <div class="metric"><div class="lbl">Precision</div><div class="val">96.10%</div></div>
+      <div class="metric"><div class="lbl">Recall</div><div class="val">96.30%</div></div>
+      <div class="metric"><div class="lbl">F1-Score</div><div class="val">96.20%</div></div>
+    </div>
+    <div class="row" style="flex:1">
+      <div class="panel" style="flex:3">
+        <h3>Confusion Matrix</h3>
+        <div class="matrix">
+          <div class="hd"></div>
+          ${["Palm","Fist","Up","Down","Two","One"].map(h=>`<div class="hd">${h}</div>`).join("")}
+          ${[["Open Palm",[98,1,0,0,1,0]],["Fist",[0,97,1,0,1,1]],["Thumb Up",[0,1,98,1,0,0]],
+             ["Thumb Down",[0,0,1,97,1,1]],["Two Fingers",[1,0,0,1,97,1]],["One Finger",[0,1,0,1,1,97]]]
+            .map(([rl,vals])=>`<div class="rl">${rl}</div>`+vals.map(v=>
+              `<div class="cell ${v>=95?"hot":""}">${v}</div>`).join("")).join("")}
+        </div>
+        <p class="small" style="margin:10px 0 0">Sumbu Y: label aktual &nbsp;|&nbsp; Sumbu X: label prediksi</p>
+      </div>
+      <div class="panel" style="flex:2">
+        <h3>Classification Report</h3>
+        <div class="mono" style="margin-top:10px">          precision  recall  f1-score  support
+
+  open_palm     0.98      0.98     0.98       100
+       fist      0.97      0.97     0.97       100
+    thumb_up     0.98      0.98     0.98       100
+  thumb_down     0.97      0.97     0.97       100
+ two_fingers     0.97      0.97     0.97       100
+  one_finger     0.97      0.97     0.97       100
+
+   accuracy                        0.97       600
+macro avg     0.97      0.97     0.97       600</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end"><span class="btn">Load Report</span></div>
+  `)
+});
+
+/* 05 Sistem Kendali */
+SCREENS.push({
+  no:"RL-05", title:"Sistem Kendali / Preview & Pemutar Musik",
+  desc:"Panel kamera dengan hasil pengenalan, panel status media, pemutar musik, dan tabel pemetaan gesture.",
+  html: app(4,`
+    <h1>Sistem Kendali</h1>
+    <p class="sub">Pengenalan gesture tangan dan kendali musik</p>
+    <div class="row">
+      <div class="panel" style="flex:3">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3>Preview Kamera</h3><span class="badge">OFFLINE</span>
+        </div>
+        <div class="viewport" style="height:222px;margin-top:12px">
+          <div class="t">KAMERA BELUM AKTIF</div><div class="d">Buka kamera untuk melihat preview tangan</div>
+        </div>
+        <p class="small" style="margin:10px 0 0">Aktifkan kamera untuk mendeteksi gesture.</p>
+      </div>
+      <div class="panel" style="flex:2">
+        <div style="display:flex;gap:8px">
+          <span class="btn primary">Buka kamera</span>
+          <span class="btn">Aktifkan kendali</span>
+          <span class="btn danger" style="flex:1">Hentikan semua</span>
+        </div>
+        <div style="margin-top:16px">
+          <div class="eyebrow">HASIL PENGENALAN</div>
+          <div style="font-size:16px;font-weight:600;color:var(--text-primary);margin-top:4px">Belum ada gesture</div>
+          <p class="muted" style="margin:2px 0 6px">Confidence&nbsp; -</p>
+          <div class="track"></div>
+          <p class="muted" style="margin:6px 0 0">Perintah terakhir: -</p>
+        </div>
+        <div class="sep"></div>
+        <div>
+          <div class="eyebrow">STATUS MEDIA</div>
+          <div style="font-size:16px;font-weight:600;color:var(--text-primary);margin-top:4px">Belum ada lagu</div>
+          <p class="muted" style="margin:2px 0 0">Pilih file MP3 untuk memulai</p>
+          <div class="dash" style="margin-top:10px">Pilih file MP3
+Tambahkan satu atau beberapa lagu</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><h3>Pemutar Musik</h3><p class="muted" style="margin:2px 0 0">Belum ada file dipilih</p></div>
+        <span class="badge">STOPPED</span>
+      </div>
+      <div class="track" style="margin:12px 0 4px"></div>
+      <div style="display:flex;justify-content:space-between"><span class="small">00:00</span><span class="small">00:00</span></div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
+        <span class="btn">Sebelumnya</span><span class="btn primary">Putar</span>
+        <span class="btn">Stop</span><span class="btn">Berikutnya</span>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:12px">
+        <span class="small">Volume</span><div class="slider"></div><span class="small">50%</span>
+        <span style="flex:1"></span><span class="btn">Pilih file MP3</span>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Pemetaan Gesture</h3>
+      <div class="mapping" style="margin-top:8px">
+        <div><span class="g">Open Palm</span> &rarr; <span class="c">Play / Pause</span></div>
+        <div><span class="g">Fist</span> &rarr; <span class="c">Stop</span></div>
+        <div><span class="g">Thumb Up</span> &rarr; <span class="c">Volume +</span></div>
+        <div><span class="g">Thumb Down</span> &rarr; <span class="c">Volume -</span></div>
+        <div><span class="g">Two Fingers</span> &rarr; <span class="c">Berikutnya</span></div>
+        <div><span class="g">One Finger</span> &rarr; <span class="c">Sebelumnya</span></div>
+      </div>
+    </div>
+    <p class="small" style="margin:0">Mode preview tidak menjalankan perintah. Pilih MP3 dan siapkan model untuk mengaktifkan kendali.</p>
+  `,"gap:10px")
+});
+
+/* 06 Tentang */
+SCREENS.push({
+  no:"RL-06", title:"Tentang / Informasi Aplikasi",
+  desc:"Ringkasan metode, arsitektur, teknologi yang digunakan, dan versi aplikasi.",
+  html: app(5,`
+    <h1>Tentang</h1>
+    <div class="panel" style="text-align:center;padding:30px">
+      <div style="font-size:28px;font-weight:700;color:var(--accent-soft)">Hand Gesture Controller</div>
+      <p class="muted" style="margin:10px 0 0;line-height:1.7">Sistem Klasifikasi Hand Gesture Statis<br>Menggunakan Convolutional Neural Network</p>
+      <div style="max-width:700px;margin:24px auto 0;text-align:left">
+        <div class="kv"><span class="k">Metode</span><span class="v">Convolutional Neural Network (CNN)</span></div>
+        <div class="kv"><span class="k">Arsitektur</span><span class="v">MobileNetV3Small (Transfer Learning)</span></div>
+        <div class="kv"><span class="k">Deteksi Tangan</span><span class="v">MediaPipe Hands (Solutions API)</span></div>
+        <div class="kv"><span class="k">Framework GUI</span><span class="v">PySide6</span></div>
+        <div class="kv"><span class="k">Bahasa</span><span class="v">Python</span></div>
+        <div class="kv"><span class="k">Jumlah Kelas</span><span class="v">6 Gesture Classes</span></div>
+      </div>
+      <div style="max-width:940px;margin:26px auto 0;padding-top:18px;border-top:1px solid var(--border-strong)">
+        <div style="font-size:16px;font-weight:600;color:var(--text-primary)">Teknologi</div>
+        <p class="small" style="margin:8px 0 0;line-height:1.9">TensorFlow / Keras &nbsp;&nbsp;|&nbsp;&nbsp; OpenCV &nbsp;&nbsp;|&nbsp;&nbsp; MediaPipe &nbsp;&nbsp;|&nbsp;&nbsp; PySide6 &nbsp;&nbsp;|&nbsp;&nbsp; NumPy &nbsp;&nbsp;|&nbsp;&nbsp; scikit-learn &nbsp;&nbsp;|&nbsp;&nbsp; Matplotlib</p>
+        <p class="small" style="margin:14px 0 0">Versi 1.0 &nbsp;-&nbsp; Tugas Akhir &nbsp;-&nbsp; 2026</p>
+      </div>
+    </div>
+  `)
+});
+
+/* render */
+const q = new URLSearchParams(location.search);
+const p = q.get("p");
+if (q.get("bare") === "1") {
+  document.documentElement.classList.add("bare");
+  const cs = document.getElementById("figmacapture");
+  if (cs) cs.remove();
+}
+const root = document.getElementById("root");
+SCREENS.forEach((s,i)=>{
+  if(p && (i+1)!==parseInt(p,10)) return;
+  root.insertAdjacentHTML("beforeend", sheet(s.no,s.title,s.desc,s.html));
+});
+</script>
+</body>
+</html>

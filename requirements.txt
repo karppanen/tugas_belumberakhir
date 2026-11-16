@@ -1,0 +1,10 @@
+TensorFlow==2.16.1
+Keras==3.3.3
+PySide6==6.7.2
+opencv-contrib-python==4.9.0.80
+mediapipe==0.10.14
+numpy==1.26.4
+scikit-learn==1.5.0
+matplotlib==3.9.0
+pyautogui==0.9.54
+Pillow==10.3.0

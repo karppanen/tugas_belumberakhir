@@ -1,0 +1,8 @@
+{
+    "open_palm": "play_pause",
+    "fist": "stop",
+    "thumb_up": "volume_up",
+    "thumb_down": "volume_down",
+    "two_fingers": "next",
+    "one_finger": "previous"
+}
