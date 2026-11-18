@@ -4,7 +4,7 @@ Aplikasi PySide6 untuk mengumpulkan citra enam gesture, meninjau preprocessing/e
 
 **Acuan terbaru:** [Rancangan final dan panduan penelitian](RANCANGAN_FINAL.md) (31 Oktober 2026). Dokumen tersebut menjelaskan struktur dataset per subjek, pemilihan kamera, pembagian partisipan, cara training, evaluasi per kelas/per partisipan, serta protokol uji real-time.
 
-**Notebook TA:** [Preprocessing.ipynb](notebooks/Preprocessing.ipynb), [Pelatihan_Model.ipynb](notebooks/Pelatihan_Model.ipynb), dan [Evaluasi.ipynb](notebooks/Evaluasi.ipynb). Notebook saat ini dikonfigurasi untuk 9 subjek: 6 training, 1 validation, dan 2 testing.
+**Notebook TA:** [Preprocessing.ipynb](notebooks/Preprocessing.ipynb), [Pelatihan_Model.ipynb](notebooks/Pelatihan_Model.ipynb), dan [Evaluasi.ipynb](notebooks/Evaluasi.ipynb). Notebook memakai 10 subjek (P01–P10) dengan split 6/2/2: 3.600 citra training, 1.200 validation, dan 1.200 testing dari total 6.000 citra. Notebook pelatihan dan evaluasi menolak berjalan bila manifest tidak sesuai protokol tersebut.
 
 ## Menjalankan aplikasi
 

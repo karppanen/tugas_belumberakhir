@@ -2,7 +2,7 @@
 
 Revisi 31 Oktober 2026. Dokumen ini menyelaraskan `hand_gesture.md`, rancangan TXT yang diberikan, screenshot Sistem Kendali, dan implementasi aktual. Rancangan awal tetap disimpan sebagai riwayat.
 
-Notebook TA yang dibuat pada 1 November 2026 memakai kondisi aktual 9 subjek: P01–P09. Protokol notebook membagi 6 subjek untuk training, 1 untuk validation, dan 2 untuk testing. Target rancangan awal tetap 10 subjek; jika P10 selesai, parameter notebook dapat dikembalikan ke konfigurasi 6/2/2.
+Protokol final memakai 10 subjek (P01–P10) dengan split 6/2/2: 3.600 citra training, 1.200 validation, dan 1.200 testing. Notebook pelatihan dan evaluasi menolak berjalan bila manifest bukan `participant_holdout_6_2_2` atau jumlah citranya bukan 6.000. Catatan 1 November 2026 sempat memakai 9 subjek dengan split 6/1/2 karena P10 belum selesai; catatan itu kini hanya berlaku sebagai riwayat.
 
 ## 1. Ruang lingkup
 
