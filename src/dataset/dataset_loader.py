@@ -55,12 +55,12 @@ def create_data_generators(train_dir, val_dir, test_dir, batch_size=TRAIN_BATCH_
     # nilai default rescale adalah 1/255 sehingga input training tidak boleh dipecah 0-1.
     train_gen = tf.keras.preprocessing.image.ImageDataGenerator(
         rescale=None,
-        rotation_range=15,
+        rotation_range=20,
         zoom_range=(0.8, 1.2),
         width_shift_range=0.1,
         height_shift_range=0.1,
         brightness_range=(0.7, 1.3),
-        horizontal_flip=False,
+        horizontal_flip=True,
     )
 
     val_test_gen = tf.keras.preprocessing.image.ImageDataGenerator(

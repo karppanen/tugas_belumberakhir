@@ -6,8 +6,8 @@ from src.preprocessing.roi_extractor import ROIExtractor
 from src.utils.helpers import count_files_in_dir
 from src.utils.logger import get_logger
 from config.config import (
-    CAPTURE_MARGIN, CAPTURE_TARGET, DATASET_RAW_DIR, GESTURE_CLASSES,
-    PARTICIPANT_IDS, project_path,
+    ALL_PARTICIPANT_IDS, CAPTURE_MARGIN, CAPTURE_TARGET, DATASET_RAW_DIR,
+    GESTURE_CLASSES, PARTICIPANT_IDS, participant_raw_dir, project_path,
 )
 
 logger = get_logger(__name__)
@@ -27,7 +27,7 @@ class DatasetCapture:
         self.is_capturing = False
         self.is_paused = False
         self.last_capture_time = 0
-        self.capture_interval = 0.08
+        self.capture_interval = 0.04
         self.auto_mode = False
         self.saved_frame_hashes = set()
 
@@ -106,7 +106,7 @@ class DatasetCapture:
             return False, "Tunggu sebentar..."
 
         class_name = self.gesture_classes[self.current_class]
-        save_dir = project_path(DATASET_RAW_DIR) / self.participant_id / class_name
+        save_dir = project_path(participant_raw_dir(self.participant_id)) / self.participant_id / class_name
         save_dir.mkdir(parents=True, exist_ok=True)
 
         existing_count = self.get_current_class_count()
@@ -152,11 +152,11 @@ class DatasetCapture:
         return self.participant_class_count(class_name)
 
     def participant_class_count(self, class_name):
-        return count_files_in_dir(project_path(DATASET_RAW_DIR) / self.participant_id / class_name)
+        return count_files_in_dir(project_path(participant_raw_dir(self.participant_id)) / self.participant_id / class_name)
 
     def set_participant(self, participant_id):
-        if participant_id not in PARTICIPANT_IDS:
-            raise ValueError("Pilih ID partisipan P01 sampai P10")
+        if participant_id not in ALL_PARTICIPANT_IDS:
+            raise ValueError("Pilih ID partisipan P01 sampai P25")
         self.participant_id = participant_id
         self.roi = None
         self.hand_detected = False
@@ -165,7 +165,7 @@ class DatasetCapture:
 
     def _refresh_saved_frame_hashes(self):
         class_name = self.gesture_classes[self.current_class]
-        folder = project_path(DATASET_RAW_DIR) / self.participant_id / class_name
+        folder = project_path(participant_raw_dir(self.participant_id)) / self.participant_id / class_name
         self.saved_frame_hashes = set()
         for path in folder.glob("*"):
             if path.suffix.lower() not in {".jpg", ".jpeg", ".png"}:

@@ -1,0 +1,7 @@
+{
+  "splits": "data/splits",
+  "output": "models",
+  "epochs": 30,
+  "fine_tune_epochs": 15,
+  "seed": 42
+}

@@ -5,8 +5,8 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QFont, QPixmap
 from config.config import (
-    AUTO_CAPTURE_INTERVAL_MS, CAPTURE_TARGET, DATASET_RAW_DIR,
-    GESTURE_CLASSES, PARTICIPANT_IDS, project_path,
+    ALL_PARTICIPANT_IDS, AUTO_CAPTURE_INTERVAL_MS, CAPTURE_TARGET, DATASET_RAW_DIR, DATASET_ROBUSTNESS_DIR,
+    GESTURE_CLASSES, PARTICIPANT_IDS, ROBUSTNESS_PARTICIPANT_IDS, participant_raw_dir, project_path,
 )
 from src.dataset.capture_dataset import DatasetCapture
 from src.dataset.dataset_info import get_dataset_info
@@ -63,7 +63,7 @@ class DatasetPage(QWidget):
         participant_row = QHBoxLayout()
         participant_row.addWidget(QLabel("Partisipan:"))
         self.participant_combo = QComboBox()
-        self.participant_combo.addItems(PARTICIPANT_IDS)
+        self.participant_combo.addItems(ALL_PARTICIPANT_IDS)
         self.participant_combo.currentTextChanged.connect(self._on_participant_changed)
         participant_row.addWidget(self.participant_combo)
         participant_row.addStretch()
@@ -295,6 +295,7 @@ class DatasetPage(QWidget):
         if self.auto_capture_timer.isActive():
             self.auto_capture_timer.stop()
             self._set_auto_button_active(False)
+            self._refresh_stats()
             self.status_label.setText("Auto capture dihentikan.")
         else:
             self.auto_capture_timer.start(AUTO_CAPTURE_INTERVAL_MS)
@@ -318,7 +319,9 @@ class DatasetPage(QWidget):
             success, msg = self.capture.capture_frame()
             if success:
                 self._update_capture_info()
-                self._refresh_stats()
+                class_count = self.capture.get_current_class_count()
+                if class_count >= CAPTURE_TARGET or class_count % 10 == 0:
+                    self._refresh_stats()
                 class_count = self.capture.get_current_class_count()
                 if class_count >= CAPTURE_TARGET:
                     self._on_auto_capture()
@@ -332,7 +335,7 @@ class DatasetPage(QWidget):
         count = self.capture.get_current_class_count()
         self.capture_info_label.setText(
             f"{self.participant_combo.currentText()} / {gesture_name}: {count} / {CAPTURE_TARGET}\n"
-            f"Lokasi: dataset/{self.participant_combo.currentText()}/{gesture_name}"
+            f"Lokasi: {participant_raw_dir(self.participant_combo.currentText())}/{self.participant_combo.currentText()}/{gesture_name}"
         )
 
     def _refresh_stats(self):
@@ -343,10 +346,20 @@ class DatasetPage(QWidget):
 
         info = get_dataset_info()
         participant = self.participant_combo.currentText()
-        participant_root = project_path(DATASET_RAW_DIR) / participant
-        dataset_target = CAPTURE_TARGET * len(PARTICIPANT_IDS) * len(GESTURE_CLASSES)
+        participant_root = project_path(participant_raw_dir(participant)) / participant
+        is_robustness = participant in ROBUSTNESS_PARTICIPANT_IDS
+        if is_robustness:
+            rob_root = project_path(DATASET_ROBUSTNESS_DIR)
+            total_images = sum(1 for person in ROBUSTNESS_PARTICIPANT_IDS for gesture in GESTURE_CLASSES for p in (rob_root / person / gesture).glob("*") if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png"})
+            dataset_target = CAPTURE_TARGET * len(ROBUSTNESS_PARTICIPANT_IDS) * len(GESTURE_CLASSES)
+            total_text = f"Total Citra Robustness (P21-P25): {total_images} / {dataset_target}"
+            group_tag = "Robustness"
+        else:
+            dataset_target = CAPTURE_TARGET * len(PARTICIPANT_IDS) * len(GESTURE_CLASSES)
+            total_text = f"Total Citra Utama (P01-P20): {info['total_images']} / {dataset_target}"
+            group_tag = "Utama"
 
-        total_label = QLabel(f"Total Citra (semua partisipan): {info['total_images']} / {dataset_target}")
+        total_label = QLabel(total_text)
         total_label.setWordWrap(True)
         total_label.setFont(QFont("Segoe UI", 11, QFont.Bold))
         total_label.setStyleSheet("color: #55d7c0; background: transparent; border: none; padding: 0;")
@@ -354,7 +367,8 @@ class DatasetPage(QWidget):
 
         self.stats_layout.addSpacing(10)
 
-        class_label = QLabel(f"Kelas gesture - Partisipan {participant}")
+        class_label = QLabel(f"Kelas gesture - Partisipan {participant} ({group_tag})")
+        class_label.setWordWrap(True)
         class_label.setFont(QFont("Segoe UI", 10, QFont.Bold))
         class_label.setStyleSheet("color: #dbe6f5; background: transparent; border: none; padding: 0;")
         self.stats_layout.addWidget(class_label)

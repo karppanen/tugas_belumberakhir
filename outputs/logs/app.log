@@ -676,3 +676,13 @@
 2026-11-15 17:03:57,885 - INFO - Model dimuat: D:\projects\hand_gesture\outputs\experiment_6000_subject_holdout_20261115\models\hand_gesture_model.keras
 2026-11-15 17:04:19,471 - INFO - Confusion matrix disimpan ke outputs/evaluation/confusion_matrix.png
 2026-11-15 17:04:19,519 - INFO - Evaluasi selesai: Accuracy=1.0000
+2026-11-25 14:57:50,567 - INFO - Model berhasil dibangun
+2026-11-25 14:57:50,568 - INFO - Memulai transfer learning...
+2026-11-25 14:58:59,987 - INFO - Model berhasil dibangun
+2026-11-25 14:58:59,990 - INFO - Memulai transfer learning...
+2026-11-25 15:26:29,220 - INFO - Model disimpan ke D:\projects\hand_gesture\models\hand_gesture_model.keras
+2026-11-25 15:26:29,229 - INFO - Memulai fine-tuning dengan 20 layer terakhir terbuka...
+2026-11-25 15:36:48,453 - INFO - Model disimpan ke D:\projects\hand_gesture\models\hand_gesture_model.keras
+2026-11-25 15:37:57,755 - INFO - Model dimuat: D:\projects\hand_gesture\models\hand_gesture_model.keras
+2026-11-25 15:38:08,596 - INFO - Confusion matrix disimpan ke outputs/evaluation/confusion_matrix.png
+2026-11-25 15:38:08,653 - INFO - Evaluasi selesai: Accuracy=1.0000

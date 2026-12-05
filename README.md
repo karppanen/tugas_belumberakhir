@@ -35,6 +35,10 @@ python scripts/evaluate.py
 
 Folder split berisi data dan folder output berisi model tidak ditimpa. Gunakan argumen `--output` baru untuk eksperimen tambahan. `--help` menjelaskan pilihan script. Pengambilan melalui CLI juga tersedia: `python scripts/collect_dataset.py --participant P01 --camera 1`.
 
+## Pengambilan data P11–P15
+
+Untuk P11–P15, gunakan perekam video terpisah: `python scripts/robustness_capture.py`. Pilih kamera, kelas gesture, dan tiga jarak pengambilan. Rekam satu video 15 detik per kelas. Setelah itu jalankan `python scripts/extract_robustness_frames.py --all` untuk mengambil 100 JPG per video dari lima kondisi. Video dan foto disimpan di `datasets/robustness/` tanpa mengubah dataset awal. Petunjuk lengkap ada di [pengambilan data P11–P15](docs/robustness_capture.md).
+
 Citra mentah berupa frame asli dan disimpan dengan struktur `dataset/P01/open_palm/`, `dataset/P01/fist/`, dan seterusnya sampai P10. Nama file berurutan, misalnya `P01_fist_01.jpg`, `P01_fist_02.jpg`, sampai `P01_fist_100.jpg`. `scripts/preprocess_dataset.py` kemudian mendeteksi tangan, membuat ROI 224×224, dan menaruh hasilnya pada split train/validation/test. Auto capture berjalan maksimal sepuluh citra per detik, sehingga 100 citra memerlukan sekitar 10 detik ketika tangan terus terdeteksi.
 
 Input CNN adalah RGB float32 0–255; MobileNetV3 menormalisasi secara internal. Detektor yang dipakai adalah MediaPipe Hands Solutions API pada versi yang dipin, bukan Tasks Hand Landmarker. `hand_gesture.md` dipertahankan sebagai rancangan awal; rincian revisi ada di `RANCANGAN_FINAL.md`.

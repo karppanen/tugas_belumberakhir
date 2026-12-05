@@ -33,7 +33,7 @@ def test_participant_split_disjoint_reproducible_and_traceable(collection, tmp_p
     output = tmp_path / 'split'
     plan = split_participants(collection, output, expected_per_class=2,
                               preprocessor=FakePreprocessor())
-    assert plan['counts'] == {'train': 72, 'val': 24, 'test': 24}
+    assert plan['counts'] == {'train': 168, 'val': 36, 'test': 36}
     planned = plan_participant_split(collection, expected_per_class=2)
     assert plan['participants'] == planned['participants']
     assert [row['source_file'] for row in plan['files']] == [row['source_file'] for row in planned['files']]
@@ -42,7 +42,7 @@ def test_participant_split_disjoint_reproducible_and_traceable(collection, tmp_p
                for row in plan['files'])
     sets = [set(plan['participants'][split]) for split in ['train', 'val', 'test']]
     assert not sets[0] & sets[1] and not sets[0] & sets[2] and not sets[1] & sets[2]
-    assert len(set.union(*sets)) == 10
+    assert len(set.union(*sets)) == 20
     assert verify_split_manifest(output) == plan
     with pytest.raises(ValueError, match='tidak kosong'):
         split_participants(collection, output, expected_per_class=2,

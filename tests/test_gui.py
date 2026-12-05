@@ -141,7 +141,7 @@ def test_dataset_can_select_external_camera_and_uses_faster_auto_capture(app):
         factory.assert_called_once_with(camera_index=1)
         assert not page.camera_combo.isEnabled()
         page._on_auto_capture()
-        assert page.auto_capture_timer.interval() == 100
+        assert page.auto_capture_timer.interval() == 50
         page._stop_camera()
         assert page.camera_combo.isEnabled()
         page.close()
